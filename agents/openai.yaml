@@ -1,0 +1,4 @@
+interface:
+  display_name: "Translate Book"
+  short_description: "将英文电子书制作成可恢复、可审校的英中双语 EPUB"
+  default_prompt: "Use $translate-book-skill to produce a professionally edited English-Chinese bilingual EPUB from this ebook."
