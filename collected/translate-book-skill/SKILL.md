@@ -30,11 +30,15 @@ source of truth for parsing, state, export, and mechanical QA.
 
 Set the runtime paths for the active host.
 
-Codex:
+For Codex, set `SKILL_DIR` to the absolute directory containing the `SKILL.md`
+that Codex loaded. This example uses the collection in the user skills directory.
 
 ```bash
-export SKILL_DIR="${CODEX_HOME:-$HOME/.codex}/skills/translate-book-skill"
+export SKILL_DIR="$HOME/.agents/skills/my-skills/collected/translate-book-skill"
 ```
+
+The 2026-12-07 collection adaptation points the Codex example at the
+`collected/` checkout. If the checkout is elsewhere, use its actual path.
 
 Claude Code (Claude renders `${CLAUDE_SKILL_DIR}` to this skill's directory):
 
@@ -53,6 +57,8 @@ Install the tested dependency set with
 `"$PUB_PY" -m pip install -r "$SKILL_DIR/scripts/requirements.lock"`. Use an
 isolated venv. Do not install packages globally.
 Override `PUB_PY` only when the standard per-user venv is unavailable.
+In PowerShell, set `$env:PUB_PY` to the venv's `Scripts\python.exe` and
+invoke it with `& $env:PUB_PY`.
 
 Before the first project, run:
 

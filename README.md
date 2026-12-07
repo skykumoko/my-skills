@@ -18,7 +18,7 @@ git clone https://github.com/skykumoko/my-skills.git "$HOME/.agents/skills/my-sk
 
 ## 更新收藏
 
-Translate Book 通过 Git subtree 收录。要拉取原项目的更新，在本仓库中运行：
+Translate Book 通过 Git subtree 收录。在本仓库运行下面的命令即可拉取上游更新。
 
 ```bash
 git subtree pull --prefix=collected/translate-book-skill https://github.com/3eyes88/translate-book-skill.git main --squash
