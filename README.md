@@ -1,1 +1,34 @@
-IyBNeSBTa2lsbHMKCuS4quS6uiBBZ2VudCBTa2lsbHMg5bqT44CC55SoIEdpdCDlkIzmraXliLDkuI3lkIznlLXohJHvvIzkvpsgQ29kZXgg562J5bel5YW36K+75Y+W44CCCgojIyDnu5nnrqHnkIbmnKzku5PlupPnmoQgQWdlbnQKCnwg6Lev5b6EIHwg5pS+5LuA5LmIIHwKfCAtLS0gfCAtLS0gfAp8IGBtaW5lLzxza2lsbD4vYCB8IOiHquWGmeeahCBza2lsbCDlkozlroPnmoTohJrmnKzjgIHlj4LogIPotYTmlpkgfAp8IGBjb2xsZWN0ZWQvPHNraWxsPi9gIHwg5LuO5LiK5ri45pS25b2V55qE5a6M5pW0IHNraWxsIHwKCi0gKirmlrDlop4gc2tpbGwqKuaXtu+8jOavj+S4qiBza2lsbCDnlKjni6znq4vnm67lvZXvvIzlhaXlj6Pmlofku7bmmK8gYFNLSUxMLm1kYOOAguWhq+WGmea4healmiBgbmFtZWAg5ZKMIGBkZXNjcmlwdGlvbmDvvIznlKjnm7jlr7not6/lvoTlvJXnlKjphY3lpZfmlofku7bjgIIKLSAqKuaUtuW9leaIluabtOaWsOS4iua4uCBza2lsbCoq5pe277yM5Zyo5LiL5pa55riF5Y2V6K6w5b2V5p2l5rqQ5ZKM6K645Y+v6K+B77yM5L+d55WZ5Y6f5paH5Lu25Lit55qE572y5ZCN44CC5bey55SoIEdpdCBzdWJ0cmVlIOaUtuW9leeahCBza2lsbCDnu6fnu63nlKggc3VidHJlZSDmm7TmlrDvvIzlkIjlubbml7bkv53nlZnmnKzku5PlupPnmoTot6/lvoTpgILphY3nrYnmlLnliqjjgIIKLSAqKuaPkOS6pOWJjSoq5qOA5p+l5beu5byC5ZKM5byV55So6Lev5b6E77yM6L+Q6KGM6K+lIHNraWxsIOW3suacieeahOiHquajgOOAguS7pOeJjOOAgeWOn+S5puOAgeivkeaWh+WSjOi/kOihjOS6p+eJqeeVmeWcqOacrOWcsOOAggoKIyMg5pS26JeP5riF5Y2VCgotIFtUcmFuc2xhdGUgQm9va10oY29sbGVjdGVkL3RyYW5zbGF0ZS1ib29rLXNraWxsL1NLSUxMLm1kKSDlsIboi7HmlocgRVBVQiDliLbkvZzmiJDoi7HkuK3lj4zor60gRVBVQuOAgui/memHjOiwg+aVtOS6hiBDb2RleCDkuK3nmoQgc2tpbGwg6Lev5b6E44CCW+S4iua4uF0oaHR0cHM6Ly9naXRodWIuY29tLzNleWVzODgvdHJhbnNsYXRlLWJvb2stc2tpbGwpIMK3IFtBR1BMLTMuMC1vbmx5XShjb2xsZWN0ZWQvdHJhbnNsYXRlLWJvb2stc2tpbGwvTElDRU5TRSkKCuWcqOS7k+W6k+agueebruW9lei/kOihjOS4i+mdoueahOWRveS7pOWPr+abtOaWsCBUcmFuc2xhdGUgQm9va+OAggoKYGBgYmFzaApnaXQgc3VidHJlZSBwdWxsIC0tcHJlZml4PWNvbGxlY3RlZC90cmFuc2xhdGUtYm9vay1za2lsbCBodHRwczovL2dpdGh1Yi5jb20vM2V5ZXM4OC90cmFuc2xhdGUtYm9vay1za2lsbC5naXQgbWFpbiAtLXNxdWFzaApgYGAKCiMjIOWkmuerr+WQjOatpQoK5q+P5Y+w55S16ISR5YWL6ZqG5LiA5qyh77yMQ29kZXgg5Y2z5Y+v5Y+R546w5LuT5bqT5Lit55qEIHNraWxs44CCCgpgYGBiYXNoCmdpdCBjbG9uZSBodHRwczovL2dpdGh1Yi5jb20vc2t5a3Vtb2tvL215LXNraWxscy5naXQgIiRIT01FLy5hZ2VudHMvc2tpbGxzL215LXNraWxscyIKYGBgCgrkuYvlkI7lnKjku5PlupPkuK3ov5DooYwgYGdpdCBwdWxsYO+8jOWQjOatpeW3suaOqOmAgeWIsOacrOS7k+W6k+eahOaUueWKqOOAggo=
+# My Skills
+
+个人 Agent Skills 库。用 Git 同步到不同电脑，供 Codex 等工具读取。
+
+## 给管理本仓库的 Agent
+
+| 路径 | 放什么 |
+| --- | --- |
+| `mine/<skill>/` | 自写的 skill 和它的脚本、参考资料 |
+| `collected/<skill>/` | 从上游收录的完整 skill |
+
+- **新增 skill**时，每个 skill 用独立目录，入口文件是 `SKILL.md`。填写清楚 `name` 和 `description`，用相对路径引用配套文件。
+- **收录或更新上游 skill**时，在下方清单记录来源和许可证，保留原文件中的署名。已用 Git subtree 收录的 skill 继续用 subtree 更新，合并时保留本仓库的路径适配等改动。
+- **提交前**检查差异和引用路径，运行该 skill 已有的自检。令牌、原书、译文和运行产物留在本地。
+
+## 收藏清单
+
+- [Translate Book](collected/translate-book-skill/SKILL.md) 将英文 EPUB 制作成英中双语 EPUB。这里调整了 Codex 中的 skill 路径。[上游](https://github.com/3eyes88/translate-book-skill) · [AGPL-3.0-only](collected/translate-book-skill/LICENSE)
+
+在仓库根目录运行下面的命令可更新 Translate Book。
+
+```bash
+git subtree pull --prefix=collected/translate-book-skill https://github.com/3eyes88/translate-book-skill.git main --squash
+```
+
+## 多端同步
+
+每台电脑克隆一次，Codex 即可发现仓库中的 skill。
+
+```bash
+git clone https://github.com/skykumoko/my-skills.git "$HOME/.agents/skills/my-skills"
+```
+
+之后在仓库中运行 `git pull`，同步已推送到本仓库的改动。
