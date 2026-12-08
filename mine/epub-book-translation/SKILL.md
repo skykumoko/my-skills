@@ -353,6 +353,15 @@ links and return targets against the source. EPUBCheck verifies the package.
 Check footnote popups on BOOX Poke7 if the device is available and report
 whether that check ran. Treat reader-specific behavior as a separate result.
 
+For a BOOX edition whose footnote popup joins the English and Chinese
+paragraphs, add the literal separator ` ｜ ` before the translated text in each
+paired footnote. Put it at the start of the Chinese paragraph, before any inline
+markup. Keep both paragraphs, note IDs, and return links, and add the marker
+once per pair. On the tested Poke7 firmware, HTML breaks, literal newlines, and
+a Unicode line separator were flattened in the popup. The visible marker
+keeps the English and Chinese legible in a single line. Rerun EPUBCheck and
+verify the first note and return link after exporting the reader edition.
+
 If the derived output needs an exact fix for a documented layout issue such as
 a flattened table, use `ainiee_translate.epub_patch` with a replacement file in
 `work/layout-fixes.json`. Keep the source file intact and rerun output QA.
