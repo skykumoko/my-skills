@@ -189,6 +189,11 @@ selected forms after approval. For tutorials and popular science, start with
 approachable written Chinese and precise terminology, with a register between
 literal technical prose and casual conversation.
 
+Record the default compact spacing for translated Chinese prose from
+[english-chinese-style.md](references/english-chinese-style.md#chinese-typography)
+in the book's style guide before trial translation. Apply it to the samples
+and check it during polish. Use any book-specific spacing requested by the user.
+
 ### 3. Select three short approval excerpts
 
 Read the parsed cache and record the `item_id` and `text_index` for each excerpt.

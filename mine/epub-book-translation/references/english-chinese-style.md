@@ -42,9 +42,11 @@ Put necessary factual corrections in the editorial report, not the translation.
 
 - Use full-width Chinese punctuation in Chinese prose.
 - Use curly Chinese quotation marks “ ”; use ‘ ’ for a quote inside a quote.
-- Avoid unnecessary spaces between Chinese characters. Keep a readable space
-  around embedded Latin abbreviations only when the chosen house style does so
-  consistently.
+- Omit discretionary spaces in translated Chinese prose, including between
+  Chinese text and Latin letters or Arabic numerals, and between numbers and
+  unit symbols. Use `用EPUB阅读`, `第12章`, and `重12kg`.
+- Preserve intentional spaces inside English phrases, names, and locked terms,
+  as well as verbatim text such as code, quotations, and URLs.
 - Preserve em-dash function without mechanically copying every English dash.
 - Preserve paragraph boundaries exactly even when a paragraph contains a very
   short sentence.
