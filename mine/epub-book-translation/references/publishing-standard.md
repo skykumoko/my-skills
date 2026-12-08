@@ -51,7 +51,13 @@ The final edition must have:
 - a valid ZIP/EPUB package with working table of contents and reading order;
 - an EPUBCheck pass and a clean source-versus-output resource comparison,
   including byte-identical retained images, fonts, stylesheets, and media;
-- English followed immediately by its corresponding Chinese paragraph;
+- paragraph-by-paragraph alignment in the validated paired export;
+- English followed by its corresponding Chinese paragraph in normal prose,
+  and complete English lists followed by their corresponding Chinese lists;
+- Chinese text sized at 80% of its English counterpart in the reading layout,
+  unless the user requests a different size;
+- the same list items, numbering, nesting, anchors, and links before and after
+  grouping;
 - spot checks at the beginning, middle, and end, plus notes and image-heavy
   sections;
 - preserved project cache, reports, and source hash for reproducibility.

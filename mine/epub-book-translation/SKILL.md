@@ -12,7 +12,8 @@ uses the bundled scripts for parsing, state, export, and mechanical QA.
 ## Non-negotiable rules
 
 - Preserve the supplied source. Copy it into the project; never overwrite it.
-- Keep source and translation aligned one EPUB paragraph at a time.
+- Keep source and translation aligned one EPUB paragraph at a time in the
+  cache and paired export. Apply reading layout after checking that alignment.
 - Default to English first, Chinese second.
 - Confirm the glossary and style samples together before full translation.
   Proceed unattended only if the user explicitly waives sample approval.
@@ -346,21 +347,10 @@ Refresh the progress report and state after each round. Give the user a brief
 milestone update and check in during long retries. Keep the user checkpoint for
 glossary and style to the initial approval.
 
-### 9. Export and validate
+### 9. Export and validate the paired EPUB
 
-Once all rounds pass, export the book and verify the reading order, footnote
-links and return targets against the source. EPUBCheck verifies the package.
-Check footnote popups on BOOX Poke7 if the device is available and report
-whether that check ran. Treat reader-specific behavior as a separate result.
-
-For a BOOX edition whose footnote popup joins the English and Chinese
-paragraphs, add the literal separator ` ｜ ` before the translated text in each
-paired footnote. Put it at the start of the Chinese paragraph, before any inline
-markup. Keep both paragraphs, note IDs, and return links, and add the marker
-once per pair. On the tested Poke7 firmware, HTML breaks, literal newlines, and
-a Unicode line separator were flattened in the popup. The visible marker
-keeps the English and Chinese legible in a single line. Rerun EPUBCheck and
-verify the first note and return link after exporting the reader edition.
+Once all rounds pass, export the paragraph-paired book and verify the reading
+order, footnote links, and return targets against the source.
 
 If the derived output needs an exact fix for a documented layout issue such as
 a flattened table, use `ainiee_translate.epub_patch` with a replacement file in
@@ -376,7 +366,7 @@ Run the upstream checks:
   --locked "$PROJECT/work/glossary.locked.json" --mode all --fail-on-findings
 ```
 
-Export the final English-first bilingual EPUB:
+Export the English-first paired EPUB:
 
 ```bash
 "$PUB_PY" -m ainiee_translate.export \
@@ -409,13 +399,57 @@ The scan command accepts the same file; scan waivers identify a review bucket
 (`stray_latin`, `merges`, `untranslated_terms`, or a `discover.*` bucket) plus
 `token` or `src` and a reason.
 
-Run the isolated EPUBCheck installation:
+### 10. Apply the reading layout and validate delivery
+
+Keep the validated paired EPUB and create a separate delivery EPUB in `out/`.
+Use these defaults unless the user specifies a different layout.
+
+- **Chinese text at 80%.** Set translated text in the book to 80% of its
+  corresponding English text size. If the paired elements inherit the same
+  base size, wrap the translated inline content with
+  `<span style="font-size: 80%;">…</span>`. A relative inline size preserves the
+  source size distinctions between body text, headings, captions, and notes.
+  For mixed block content, wrap only inline runs at their existing size
+  context. BOOX Poke7 displayed this relative size in the test edition. Reader
+  controls such as the sidebar and note popup may set their own font sizes.
+- **Lists grouped by language.** Within each clearly bounded numbered or
+  bulleted list, put the complete English list first and the complete Chinese
+  list next, with a small gap before the Chinese list. Identify boundaries
+  from semantic list containers or from the book's documented list styles
+  and numbering. For HTML lists, use two corresponding list containers so
+  numbering starts correctly in both. Preserve the order, depth, numbering,
+  continuation paragraphs, and links in each list. Keep original page anchors
+  attached to their source items. Use ordinary paragraph pairing where the
+  boundary is unclear. Keep navigation labels and targets intact.
+- **BOOX footnotes.** If the reader's popup joins the English and Chinese
+  paragraphs, add the literal separator ` ｜ ` at the start of the Chinese
+  paragraph, before any inline markup. Apply it once per paired note and
+  preserve both paragraphs, note IDs, and return links. A Poke7 test flattened
+  HTML breaks, literal newlines, and a Unicode line separator. The visible
+  marker distinguishes the two languages in a single line.
+
+Use local XHTML edits and keep fonts, images, and existing stylesheets intact.
+Set `DELIVERY_EPUB` to the EPUB with the display edits. Compare it with the
+validated paired EPUB and confirm that every block and inline link survives.
+For regrouped lists, check that the items still match one to one and are in the
+same order within each language. Check English and Chinese language tags, the
+80% rendering rule, and representative notes with their return links.
+
+Run structural QA without the paired adjacency requirement on the delivery
+EPUB. The paired QA in step 9 checks adjacency before grouping.
 
 ```bash
+"$PUB_PY" -m ainiee_translate.epub_audit "$DELIVERY_EPUB" \
+  --json-out "$PROJECT/reports/delivery-structure.json"
+"$PUB_PY" -m ainiee_translate.epub_compare "$BILINGUAL_EPUB" "$DELIVERY_EPUB" \
+  --report "$PROJECT/reports/delivery-resources.json"
 "$PUB_PY" -m ainiee_translate.epubcheck \
-  "$BILINGUAL_EPUB" \
+  "$DELIVERY_EPUB" \
   --report "$PROJECT/reports/epubcheck.json"
 ```
+
+When a Poke7 is available, check a list, the size of translated body text,
+and a footnote popup. Report the reader checks actually performed.
 
 If EPUBCheck is unavailable, final delivery is blocked until the user approves
 an installation or explicitly accepts an unvalidated exception.
@@ -432,9 +466,10 @@ Deliver only when:
 - English precedes Chinese throughout the bilingual edition;
 - source and output EPUB resource inventories match, and retained non-document
   resources have identical SHA-256 digests;
-- inline emphasis, links, and note anchors pass strict markup comparison;
-- every source block is immediately paired with its corresponding target block
-  in the declared order, with no orphan block;
+- paired-export QA confirms adjacent English-Chinese blocks and valid inline
+  markup;
+- delivery QA confirms the same content, emphasis, links, and note anchors,
+  with adjacent bilingual paragraphs and language-grouped lists;
 - bilingual metadata and per-block `lang`/`xml:lang` attributes are present;
 - document IDs are unique and target clones do not duplicate images or other
   non-text media;
