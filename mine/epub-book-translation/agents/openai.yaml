@@ -1,0 +1,4 @@
+interface:
+  display_name: "EPUB Book Translation"
+  short_description: "将英文电子书制作成可恢复、可审校的英中双语 EPUB"
+  default_prompt: "Use $epub-book-translation to prepare glossary and style samples for this English EPUB, then produce a bilingual edition after approval."
