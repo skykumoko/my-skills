@@ -407,6 +407,13 @@ The scan command accepts the same file; scan waivers identify a review bucket
 ### 10. Apply the reading layout and validate delivery
 
 Keep the validated paired EPUB and create a separate delivery EPUB in `out/`.
+
+Name the first delivered edition `[AI翻双语版]<original book title>.epub`, with
+no space after the prefix. For the second delivered edition of the same book,
+add `_v2` before `.epub`, then use `_v3`, `_v4`, and so on for later revisions.
+For example, use `[AI翻双语版]Prompt Engineering for LLMs.epub` and
+`[AI翻双语版]Prompt Engineering for LLMs_v2.epub`.
+
 Use these defaults unless the user specifies a different layout.
 
 - **Chinese text at 80%.** Set translated text in the book to 80% of its
