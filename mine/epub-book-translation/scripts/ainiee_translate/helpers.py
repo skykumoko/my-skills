@@ -1,12 +1,17 @@
 """String helpers shared across the pipeline. Mirrors the proven logic in the
 ainiee-cache-fix skill (apostrophe normalization + Latin-only boundaries)."""
+import errno
+import os
 import re
 import shutil
 import time
 from contextlib import contextmanager
 from pathlib import Path
 
-import fcntl
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 _APOS = {"'": "'", "ʼ": "'", "＇": "'", "’": "'"}
 _CJK = re.compile(r"[一-鿿]")
@@ -24,14 +29,32 @@ def backup_file(path: str, *, keep: int = 20) -> str:
 
 @contextmanager
 def exclusive_file_lock(path: str):
-    """Serialize cache writers across processes on macOS and Unix."""
+    """Serialize cache writers across processes on POSIX and Windows."""
     lock_path = f"{path}.lock"
     with open(lock_path, "a+b") as handle:
-        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        if os.name == "nt":
+            if handle.seek(0, os.SEEK_END) == 0:
+                handle.write(b"\0")
+                handle.flush()
+            handle.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError as exc:
+                    if exc.errno not in {errno.EACCES, errno.EAGAIN}:
+                        raise
+                    time.sleep(0.05)
+        else:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
         try:
             yield
         finally:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            if os.name == "nt":
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
 def normalize_apostrophes(text: str) -> str:

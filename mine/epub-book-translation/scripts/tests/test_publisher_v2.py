@@ -1,11 +1,15 @@
 import json
+import os
+import subprocess
+import sys
+import time
 import uuid
 import zipfile
 from pathlib import Path
 
 import pytest
 
-from ainiee_translate import batch, cache_io, io_dispatch
+from ainiee_translate import batch, cache_io, epubcheck, helpers, io_dispatch
 from ainiee_translate.epub_audit import inspect_epub
 from ainiee_translate.epub_compare import compare_epubs
 from ainiee_translate.epub_markup import validate_markup
@@ -67,6 +71,44 @@ def make_project():
     ]
     project.add_file(CacheFile(storage_path="book.epub", file_project_type="Epub", items=rows))
     return project
+
+
+def test_exclusive_file_lock_serializes_another_process(tmp_path):
+    cache = tmp_path / "路径 with spaces" / "cache 数据.json"
+    cache.parent.mkdir()
+    marker = tmp_path / "child-acquired"
+    scripts = str(Path(__file__).resolve().parents[1])
+    script = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "from ainiee_translate.helpers import exclusive_file_lock\n"
+        "with exclusive_file_lock(sys.argv[1]):\n"
+        "    Path(sys.argv[2]).write_text('locked', encoding='utf-8')\n"
+    )
+    env = os.environ.copy()
+    env["PYTHONPATH"] = scripts
+    with helpers.exclusive_file_lock(str(cache)):
+        child = subprocess.Popen([sys.executable, "-c", script, str(cache), str(marker)], env=env)
+        time.sleep(0.4)
+        assert child.poll() is None
+        assert not marker.exists()
+    assert child.wait(timeout=10) == 0
+    assert marker.read_text(encoding="utf-8") == "locked"
+
+
+def test_epubcheck_discovers_platform_local_java(tmp_path, monkeypatch):
+    root = tmp_path / "translate-book-skill"
+    executable = "java.exe" if os.name == "nt" else "java"
+    java = root / "java" / "jdk" / "bin" / executable
+    jar = root / "epubcheck-5.3.0" / "epubcheck.jar"
+    java.parent.mkdir(parents=True)
+    jar.parent.mkdir(parents=True)
+    java.write_bytes(b"")
+    jar.write_bytes(b"")
+    monkeypatch.setattr(epubcheck, "local_root", lambda: root)
+    monkeypatch.setattr(epubcheck.shutil, "which", lambda name: None)
+    monkeypatch.delenv("EPUBCHECK_JAR", raising=False)
+    assert epubcheck.command_for("book.epub") == [str(java), "-jar", str(jar), "book.epub"]
 
 
 def test_dom_reader_preserves_spaces_and_inline_markup():

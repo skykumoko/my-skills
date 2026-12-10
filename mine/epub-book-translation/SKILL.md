@@ -30,34 +30,39 @@ uses the bundled scripts for parsing, state, export, and mechanical QA.
 Set the runtime paths for the active host.
 
 For Codex, set `SKILL_DIR` to the absolute directory of the loaded skill.
-This example assumes the standalone directory is in the user skills directory.
+Use the interpreter and scripts directory for the current operating system.
 
-```bash
+POSIX shell:
+
+```sh
 export SKILL_DIR="$HOME/.agents/skills/epub-book-translation"
+export PUB_PY="${PUB_PY:-$HOME/.venvs/epub-book-translation/bin/python}"
+export PYTHONPATH="$SKILL_DIR/scripts"
+```
+
+Windows PowerShell:
+
+```powershell
+$env:SKILL_DIR = "$HOME\.agents\skills\epub-book-translation"
+$env:PUB_PY = "$HOME\.venvs\epub-book-translation\Scripts\python.exe"
+$env:PYTHONPATH = "$env:SKILL_DIR\scripts"
 ```
 
 Use the actual path when running from a checkout or a different installation.
 
 Claude Code (Claude renders `${CLAUDE_SKILL_DIR}` to this skill's directory):
 
-```bash
+```sh
 export SKILL_DIR="${CLAUDE_SKILL_DIR}"
 ```
 
-Then set the shared runtime:
-
-```bash
-export PUB_PY="${PUB_PY:-$HOME/.venvs/epub-book-translation/bin/python}"
-export PYTHONPATH="$SKILL_DIR/scripts"
-```
-
-Create the dedicated virtual environment with `python3 -m venv` if needed.
+Create the dedicated virtual environment with `python3 -m venv` on POSIX or
+`python -m venv` on Windows if needed.
 Install the tested dependency set with
 `"$PUB_PY" -m pip install -r "$SKILL_DIR/scripts/requirements.lock"`. Use an
 isolated venv. Do not install packages globally.
-Override `PUB_PY` only when the standard per-user venv is unavailable.
-In PowerShell, set `$env:PUB_PY` to the venv's `Scripts\python.exe` and
-invoke it with `& $env:PUB_PY`.
+Override `PUB_PY` only when the standard per-user venv is unavailable. In
+PowerShell, invoke the virtual-environment interpreter with `& $env:PUB_PY`.
 
 Before the first project, run:
 

@@ -4,7 +4,7 @@
 
 ## 安装和使用
 
-把整个 `epub-book-translation` 目录放入 `~/.agents/skills/`。目录内包含脚本、依赖列表和参考文档。按 [SKILL.md](SKILL.md#runtime) 配置 Python 环境，准备本机的 EPUBCheck。
+把整个 `epub-book-translation` 目录放入 `~/.agents/skills/`。目录内包含脚本、依赖列表和参考文档。按 [SKILL.md](SKILL.md#runtime) 配置 Python 环境，准备本机的 EPUBCheck。Windows 使用虚拟环境中的 `Scripts\python.exe`，macOS/Linux 使用 `bin/python`。
 
 在 Codex 中用 `$epub-book-translation`，附上 EPUB 并告知使用 OpenCode Go DeepSeek 还是 Codex 子代理。OpenCode Go 模式使用本机 OpenCode CLI 和已配置的凭据。项目目录保存原书副本、词表、译文缓存和校验报告，方便之后续跑。
 

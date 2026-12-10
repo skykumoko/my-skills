@@ -8,10 +8,24 @@ import shutil
 import subprocess
 from pathlib import Path
 
-LOCAL_ROOT = Path.home() / ".local" / "share" / "translate-book-skill"
+
+def local_root() -> Path:
+    if os.name == "nt":
+        base = os.environ.get("LOCALAPPDATA")
+        return (Path(base) if base else Path.home() / "AppData" / "Local") / "translate-book-skill"
+    return Path.home() / ".local" / "share" / "translate-book-skill"
+
+
+def java_candidates(root: Path) -> list[Path]:
+    java_dir = root / "java"
+    if not java_dir.exists():
+        return []
+    names = {"java.exe"} if os.name == "nt" else {"java"}
+    return sorted(path for path in java_dir.glob("**/bin/*") if path.name in names and path.is_file())
 
 
 def command_for(epub: str) -> list[str] | None:
+    local = local_root()
     binary = shutil.which("epubcheck")
     if binary:
         return [binary, epub]
@@ -19,10 +33,10 @@ def command_for(epub: str) -> list[str] | None:
     java = shutil.which("java")
     if jar and java and Path(jar).is_file():
         return [java, "-jar", jar, epub]
-    local_jar = LOCAL_ROOT / "epubcheck-5.3.0" / "epubcheck.jar"
-    java_candidates = sorted((LOCAL_ROOT / "java").glob("**/bin/java")) if (LOCAL_ROOT / "java").exists() else []
-    if local_jar.is_file() and java_candidates:
-        return [str(java_candidates[0]), "-jar", str(local_jar), epub]
+    local_jar = local / "epubcheck-5.3.0" / "epubcheck.jar"
+    java_paths = java_candidates(local)
+    if local_jar.is_file() and java_paths:
+        return [str(java_paths[0]), "-jar", str(local_jar), epub]
     return None
 
 
