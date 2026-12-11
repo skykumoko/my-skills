@@ -37,6 +37,9 @@ Rules:
 - Never edit the user's original file in place.
 - Treat `source/` as immutable after `manifest.json` records the SHA-256.
 - Treat `cache.json` as the authoritative alignment and progress state.
+- Keep one persistent translation worker or session and process one chapter at
+  a time. Record its ID, the current chapter and phase, and the saved batch
+  paths in `round-state.md`. Store the independent audit context ID separately.
 - Write translations only with strict v2 `batch write`; write polished text
   only with `polish write`. Each writeback must match the project fingerprint,
   project ID, source manifest, editorial-file manifest, batch ID, exact index
@@ -60,7 +63,11 @@ audit records, and `work/round-state.md`. Check each localized result against
 its source and editorial snapshot by identity and hash. Resume a completed
 translation at polish, and a completed polish at audit. If all batches for a
 round are in the cache but the round has no acceptance record, resume at its
-spot check before starting the next round.
+spot check before starting the next chapter. Reuse the saved translation
+worker or session ID. During polish, reconcile staged drafts with the current
+cache and resume after the last consecutive saved index. Review the saved
+polish drafts in the independent audit context once the chapter's polish
+stage is complete.
 
 1. If the production cache already contains the accepted result for an index,
    leave it alone. An atomic write can succeed before the progress note is

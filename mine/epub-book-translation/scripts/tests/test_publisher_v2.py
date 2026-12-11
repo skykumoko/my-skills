@@ -246,6 +246,34 @@ def test_polish_batch_rejects_changed_initial_translation(tmp_path):
         cache_io.apply_strict_writeback(str(cache), polishing, mode="polish")
 
 
+def test_polish_can_stage_adjacent_batches_before_audit_writeback(tmp_path, capsys):
+    project = make_project()
+    cache = tmp_path / "cache.json"
+    cache_io.save_cache(project, str(cache))
+    for item_id in ("chapter_1", "chapter_2"):
+        translation = batch.create_batch(project, mode="translation", item_id=item_id)
+        for row in translation["items"]:
+            row["translated_text"] = f"译文 {row['text_index']}"
+        batch.write_back(str(cache), translation)
+
+    def read_polish(*options):
+        batch.main(["read-translated", str(cache), "--item-id", "chapter_1", "--size", "2", *options])
+        return json.loads(capsys.readouterr().out)
+
+    first = read_polish()
+    second = read_polish("--after-index", "2")
+    assert first["expected_indices"] == [1, 2]
+    assert second["expected_indices"] == [3]
+    assert read_polish("--after-index", "3")["items"] == []
+    assert read_polish()["expected_indices"] == [1, 2]
+
+    for envelope in (first, second):
+        for row in envelope["items"]:
+            row["polished_text"] = row["translated_text"] + "（已审）"
+        assert cache_io.apply_strict_writeback(str(cache), envelope, mode="polish") == len(envelope["items"])
+    assert read_polish()["items"] == []
+
+
 def test_export_readiness_requires_polish():
     project = make_project()
     first = project.files["book.epub"].items[0]

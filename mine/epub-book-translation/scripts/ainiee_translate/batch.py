@@ -52,10 +52,13 @@ def create_batch(
     max_chars: int = 12000,
     context: int = 2,
     item_id: str | None = None,
+    after_index: int | None = None,
     editorial_paths: dict[str, str] | None = None,
 ) -> dict:
     if mode not in {"translation", "polish"}:
         raise ValueError(f"unsupported batch mode: {mode}")
+    if after_index is not None and (mode != "polish" or not item_id):
+        raise ValueError("after_index requires a polish batch for one item_id")
     project_id = str(getattr(project, "project_id", "") or "").strip()
     if not project_id:
         raise ValueError("cache has no project_id; reparse or migrate it before creating batches")
@@ -66,8 +69,13 @@ def create_batch(
     for storage_path, group_item_id, chapter_items in _groups(project):
         if item_id is not None and group_item_id != item_id:
             continue
-        if any(item.translation_status == required for item in chapter_items):
-            chosen = (storage_path, group_item_id, chapter_items)
+        eligible_positions = [
+            i for i, item in enumerate(chapter_items)
+            if item.translation_status == required
+            and (after_index is None or int(item.text_index) > after_index)
+        ]
+        if eligible_positions:
+            chosen = (storage_path, group_item_id, chapter_items, eligible_positions)
             break
     batch_id = uuid.uuid4().hex
     if chosen is None:
@@ -88,15 +96,12 @@ def create_batch(
         result["batch_digest"] = cache_io.batch_envelope_digest(result)
         return result
 
-    storage_path, item_id, chapter_items = chosen
-    eligible_positions = [i for i, item in enumerate(chapter_items) if item.translation_status == required]
+    storage_path, item_id, chapter_items, eligible_positions = chosen
     first = eligible_positions[0]
     selected = []
     selected_positions = []
     total_chars = 0
     for position in eligible_positions:
-        if position < first:
-            continue
         item = chapter_items[position]
         text = item.source_text or ""
         if selected and (len(selected) >= size or total_chars + len(text) > max_chars):
@@ -175,6 +180,7 @@ def main(argv=None):
     rt.add_argument("--context", type=int, default=2)
     rt.add_argument("--out")
     rt.add_argument("--item-id", help="Restrict the batch to one EPUB manifest item/chapter")
+    rt.add_argument("--after-index", type=int, help="Read after the last saved polish draft index; requires --item-id")
     rt.add_argument("--glossary")
     rt.add_argument("--style-guide")
     rt.add_argument("--decision-log")
@@ -202,6 +208,8 @@ def main(argv=None):
             out.write_text(payload, encoding="utf-8")
         print(payload, end="")
     elif a.cmd == "read-translated":
+        if a.after_index is not None and not a.item_id:
+            ap.error("--after-index requires --item-id")
         project = cache_io.load_cache(a.cache_path)
         batch = create_batch(
             project,
@@ -210,6 +218,7 @@ def main(argv=None):
             max_chars=a.max_chars,
             context=a.context,
             item_id=a.item_id,
+            after_index=a.after_index,
             editorial_paths={"glossary": a.glossary, "style_guide": a.style_guide, "decision_log": a.decision_log},
         )
         payload = json.dumps(batch, ensure_ascii=False, indent=2) + "\n"
