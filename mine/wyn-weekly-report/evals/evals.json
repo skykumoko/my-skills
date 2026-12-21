@@ -1,0 +1,25 @@
+{
+  "skill_name": "wyn-weekly-report",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "本次甲片全称为演示区甲片区控规。\n甲片完成资料汇总\n下周 甲片复核附表\n***\n甲片 图纸进度60%",
+      "expected_output": "本周合并两人记录，后续复核附表。",
+      "files": [],
+      "expectations": [
+        "本周保留60%",
+        "后续仅复核附表"
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "演示区乙公园设计的排水图纸仍在绘制，未完成。",
+      "expected_output": "本周保留在绘状态，后续无。",
+      "files": [],
+      "expectations": [
+        "不能推断为已完成",
+        "不能推测下一步安排"
+      ]
+    }
+  ]
+}

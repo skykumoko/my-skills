@@ -1,0 +1,12 @@
+# Public source allowlist. Runtime files never belong here.
+*
+!.gitignore
+!SKILL.md
+!scripts/
+!scripts/login.py
+!scripts/merge_chapters.py
+!scripts/next_link.py
+!scripts/private_paths.py
+!scripts/probe.py
+!scripts/run_all.py
+!scripts/verify_folders.py
