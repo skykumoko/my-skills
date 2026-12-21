@@ -1,5 +1,5 @@
 ---
-name: epub-book-translation
+name: wyn-epub-book-translation
 description: Translate English EPUB books into English-first bilingual EPUBs with Simplified Chinese. Use for spoiler-safe style samples, glossary approval, or resumable book translation using one persistent OpenCode Go DeepSeek session or one persistent subagent in the current harness. Includes chapter spot checks, bilingual EPUB export, and structural validation.
 ---
 
@@ -43,16 +43,16 @@ Use the interpreter and scripts directory for the current operating system.
 POSIX shell:
 
 ```sh
-export SKILL_DIR="$HOME/.agents/skills/epub-book-translation"
-export PUB_PY="${PUB_PY:-$HOME/.venvs/epub-book-translation/bin/python}"
+export SKILL_DIR="$HOME/.agents/skills/wyn-epub-book-translation"
+export PUB_PY="${PUB_PY:-$HOME/.venvs/wyn-epub-book-translation/bin/python}"
 export PYTHONPATH="$SKILL_DIR/scripts"
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:SKILL_DIR = "$HOME\.agents\skills\epub-book-translation"
-$env:PUB_PY = "$HOME\.venvs\epub-book-translation\Scripts\python.exe"
+$env:SKILL_DIR = "$HOME\.agents\skills\wyn-epub-book-translation"
+$env:PUB_PY = "$HOME\.venvs\wyn-epub-book-translation\Scripts\python.exe"
 $env:PYTHONPATH = "$env:SKILL_DIR\scripts"
 ```
 
